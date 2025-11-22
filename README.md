@@ -1,6 +1,11 @@
 # Syncopation AI 
 
 **Syncopation** is an open-source Chrome Extension that analyzes audio from any browser tab in real-time. It uses advanced AI models (Demucs & RoFormer) running locally on your Linux machine to separate instruments (Drums, Bass, Vocals, etc.) and includes an AI Chatbot for music production advice.
+<img width="450" height="597" alt="Screenshot from 2025-11-22 21-56-23" src="https://github.com/user-attachments/assets/3fd12fb6-43ab-4428-a76a-fac2fd5cc124" />
+<img width="450" height="597" alt="Screenshot from 2025-11-22 21-56-34" src="https://github.com/user-attachments/assets/99efb5d7-b187-4bde-8f3b-4ca51cf8f889" />
+<img width="450" height="597" alt="Screenshot from 2025-11-22 21-56-48" src="https://github.com/user-attachments/assets/6b0f7688-267f-4e3c-8654-a0ccc9faa8ab" />
+<img width="450" height="597" alt="Screenshot from 2025-11-22 22-43-11" src="https://github.com/user-attachments/assets/92e0f083-f6a3-471b-91bc-066784b935e0" />
+<img width="450" height="597" alt="Screenshot from 2025-11-22 22-43-21" src="https://github.com/user-attachments/assets/cf95e34e-280d-4b26-82c3-bd9967db978c" />
 
 ## Features
 * **Real-time Tab Recording:** Captures high-quality audio directly from the browser.
@@ -105,6 +110,9 @@ Currently, the backend (`server.py`) runs on `localhost`. This means the user mu
 ### 2. Expanded Instrument Detection
 The current model (`htdemucs_6s` and `RoFormer`) is excellent for standard rock/pop stems (Drums, Bass, Vocals, Guitar, Piano).
 * **Goal:** Integrate larger models to detect distinct orchestral instruments (Violin, Cello, Brass sections) and more specific percussion.
+
+### 3. Expanded Instrument Detection
+Chat system prompt must be adjusted.
 
 ---
 
