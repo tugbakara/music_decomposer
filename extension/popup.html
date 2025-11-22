@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Syncopation Interactive</title>
+    <style>
+        @import url('https://fonts.cdnfonts.com/css/century-gothic');
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        ::-webkit-scrollbar { display: none; }
+        
+        body {
+            width: 450px;
+            height: 600px;
+            background-color: #fff;
+            color: #333;
+            font-family: 'Century Gothic', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .gradient-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: linear-gradient(-45deg, #ff9a9e, #fecfef, #a18cd1, #fbc2eb, #8fd3f4, #84fab0, #f6d365);
+            background-size: 600% 600%; 
+            filter: blur(40px);
+            opacity: 0.6; 
+            animation: softMove 25s ease infinite;
+        }
+        @keyframes softMove { 
+            0% { background-position: 0% 50%; } 
+            50% { background-position: 100% 50%; } 
+            100% { background-position: 0% 50%; } 
+        }
+
+        .header {
+            height: 60px; padding: 0 20px; 
+            background: rgba(255,255,255,0.4); 
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            display: flex; justify-content: space-between; align-items: center;
+            flex-shrink: 0; z-index: 20;
+        }
+        .brand { font-size: 18px; font-weight: bold; color:#444; }
+        .brand span { color: #6a11cb; }
+        .status-badge { font-size: 10px; padding: 4px 10px; border-radius: 12px; background: rgba(255,255,255,0.6); border: 1px solid #ddd; color: #666; font-weight: bold; }
+        .status-badge.rec { color: #e53935; border-color: #e53935; animation: pulse 1s infinite; }
+
+        .content { 
+            flex: 1; 
+            padding: 15px; 
+            display: flex; flex-direction: column; 
+            position: relative; z-index: 10; 
+            overflow: hidden; 
+        }
+        .content.chat-mode { padding: 0; }
+
+        .circular-container {
+            position: relative; width: 260px; height: 260px; margin: 10px auto;
+            display: flex; justify-content: center; align-items: center;
+            animation: rotateSlow 60s linear infinite;
+        }
+        .circular-container:hover { animation-play-state: paused; }
+        @keyframes rotateSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .center-text {
+            position: absolute; font-size: 24px; font-weight: bold; color: #444;
+            text-align: center; z-index: 5; pointer-events: none;
+        }
+        .center-text span { display: block; font-size: 11px; color: #6a11cb; font-weight: normal; margin-top: 5px; }
+
+        .inst-icon-wrapper {
+            position: absolute; width: 40px; height: 40px;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; transition: all 0.5s;
+        }
+        .inst-icon-wrapper img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.2)); }
+        .circular-container.has-hover .inst-icon-wrapper { opacity: 0; transform: scale(2); filter: blur(10px); }
+        .circular-container.has-hover .inst-icon-wrapper.hovered { opacity: 1; transform: scale(1.4) !important; filter: drop-shadow(0 0 15px #6a11cb); z-index: 100; }
+
+        .btn-main {
+            background: linear-gradient(135deg, #6a11cb, #2575fc); color: #fff;
+            border: none; padding: 15px; border-radius: 10px; font-weight: bold;
+            cursor: pointer; width: 100%; font-size: 14px; letter-spacing: 1px;
+            margin-top: auto; 
+            box-shadow: 0 4px 10px rgba(37, 117, 252, 0.3);
+            transition: 0.3s;
+        }
+        .btn-main:hover { transform: translateY(-2px); }
+
+        .timer-big { font-size: 60px; color: #6a11cb; text-align: center; font-weight: lighter; margin-top: 5px; }
+        .status-text { text-align: center; color: #666; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
+        
+        .blink-text {
+            animation: blink 1.5s infinite ease-in-out;
+            color: #6a11cb; font-weight: bold; font-size: 16px;
+            text-align: center;
+            
+            margin-top: -40px;  
+            margin-bottom: 50px; 
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        .track-list { 
+            display: flex; flex-direction: column; gap: 8px; 
+            overflow-y: auto; 
+            max-height: 400px; 
+            padding-bottom: 10px;
+        }
+        .track-row {
+            display: flex; align-items: center; background: rgba(255,255,255,0.6); padding: 10px 12px;
+            border-radius: 10px; border: 1px solid rgba(255,255,255,0.8); cursor: pointer; transition: 0.2s;
+        }
+        .track-row:hover { background: #fff; }
+        .track-row.playing { border-left: 4px solid #6a11cb; background: #fff; }
+        .icon-box { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-right: 12px; }
+        .icon-box img { width: 28px; height: 28px; object-fit: contain; }
+        .track-info { flex: 1; }
+        .track-title { font-size: 13px; color: #333; font-weight:bold; }
+        .track-sub { font-size: 9px; color: #888; }
+        .btn-chat { background: #f0f0f0; border: none; color: #666; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; margin-left: 8px; }
+        .btn-chat:hover { background: #6a11cb; color: #fff; }
+
+        .chat-wrapper { display: flex; flex-direction: column; height: 100%; width: 100%; background: rgba(255,255,255,0.5); }
+        .chat-msgs { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+        .msg { padding: 8px 12px; border-radius: 10px; max-width: 85%; font-size: 12px; line-height: 1.4; }
+        .msg-user { background: #6a11cb; color: #fff; align-self: flex-end; }
+        .msg-bot { background: #fff; color: #333; align-self: flex-start; }
+        .chat-input-box { padding: 10px; background: #fff; display: flex; gap: 8px; border-top: 1px solid #eee; }
+        .chat-input { flex: 1; background: #f5f5f5; border: 1px solid #eee; padding: 10px 15px; border-radius: 20px; outline: none; font-size:12px; }
+        .btn-send { background: #6a11cb; border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; color: #fff; }
+
+        .nav { 
+            height: 55px; background: rgba(255,255,255,0.95); border-top: 1px solid #eee; 
+            display: none; flex-shrink: 0; z-index: 100;
+        }
+        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #999; font-size: 9px; cursor: pointer; }
+        .nav-item.active { color: #6a11cb; font-weight:bold; }
+        .nav-icon { font-size: 18px; margin-bottom: 2px; }
+
+        /* VIEW MANAGEMENT */
+        .view-section { display: none; height: 100%; flex-direction: column; }
+        .view-section.active { display: flex; }
+    </style>
+</head>
+<body>
+
+    <div class="gradient-bg"></div> 
+    <div class="header">
+        <div class="brand">Syncopation<span>byTK</span></div>
+        <div id="statusBadge" class="status-badge">READY</div>
+    </div>
+
+    <div id="contentArea" class="content">
+        
+        <div id="view-start" class="view-section active">
+            <div style="flex: 1; display: flex; align-items: center; justify-content: center;">
+                <div class="circular-container">
+                    <div class="center-text">AI<br><span>MUSIC</span></div>
+                </div>
+            </div>
+            <button id="recordBtn" class="btn-main">START RECORDING</button>
+        </div>
+
+        <div id="view-recording" class="view-section">
+            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <div class="circular-container">
+                    <div class="center-text" style="color:#e53935">REC<span>ON AIR</span></div>
+                </div>
+                <div id="timerDisplay" class="timer-big">15</div>
+                <div id="recordStatusText" class="status-text">LISTENING...</div>
+            </div>
+        </div>
+
+        <div id="view-processing" class="view-section">
+             <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                
+                <p class="blink-text">Separating instruments...</p>
+
+                <div class="circular-container" style="width:180px; height:180px;">
+                    <div class="center-text" style="font-size:16px;">AI<span>WORK</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-results" class="view-section">
+            <div id="trackList" class="track-list"></div>
+            <button id="resetBtn" class="btn-main" style="margin-top:10px; background:transparent; border:1px solid #999; color:#666; padding: 10px;">NEW ANALYSIS</button>
+        </div>
+
+        <div id="view-chat" class="view-section">
+            <div class="chat-wrapper">
+                <div id="chatMsgs" class="chat-msgs"></div>
+                <div class="chat-input-box">
+                    <input type="text" id="chatInput" class="chat-input" placeholder="Ask about instruments...">
+                    <button id="sendMsgBtn" class="btn-send">➜</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="bottomNav" class="nav">
+        <div id="nav-analysis" class="nav-item active">
+            <span class="nav-icon">🎵</span>Analysis
+        </div>
+        <div id="nav-chat" class="nav-item">
+            <span class="nav-icon">💬</span>AI Chat
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

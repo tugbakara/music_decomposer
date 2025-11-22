@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+python-multipart
+python-dotenv
+torch
+torchaudio
+demucs
+audio-separator[gpu]
+groq
+numpy
+requests
